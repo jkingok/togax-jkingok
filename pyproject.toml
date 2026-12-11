@@ -1,0 +1,56 @@
+[project]
+name = "togax-jkingok"
+description = "Toga widgets and platform services that Toga is missing, made for phones first"
+readme = "README.md"
+# Bumped by hand in the release PR (semantic versioning; 0.x may break on a minor bump)
+version = "0.1.0"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Joshua King", email = "jkingok@users.noreply.github.com"},
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Toga",
+    "Operating System :: iOS",
+    "Operating System :: Android",
+    "Programming Language :: Python :: 3",
+]
+# Only toga-core: each app brings its own backend, and the private
+# _ios_*/_android_*/... modules import theirs lazily, on their platform.
+dependencies = [
+    "toga-core>=0.6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jkingok/togax-jkingok"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+# Desktop and CI tooling only. Toga comes from the fork MyPyStub uses, which
+# has the iOS scene hooks upstream 0.6.0 lacks.
+dev = [
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.3",
+    "toga-core @ git+https://github.com/jkingok/beeware-toga.git@claude/project-thread-uixfl1#subdirectory=core",
+    "travertino @ git+https://github.com/jkingok/beeware-toga.git@claude/project-thread-uixfl1#subdirectory=travertino",
+    "toga-dummy @ git+https://github.com/jkingok/beeware-toga.git@claude/project-thread-uixfl1#subdirectory=dummy",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.pyright]
+include = ["src/togax_jkingok"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
