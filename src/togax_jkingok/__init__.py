@@ -1,7 +1,6 @@
 """togax-jkingok: reusable Toga widgets, made for phones first.
 
-A prototype of the package planned in MyPyStub. It lives inside
-MyPyStub's repository until it has a repository of its own, so it must stand
+It began inside MyPyStub and must stand
 alone: only the standard library, Toga and its backends, and the libraries those
 backends use (Rubicon, Chaquopy's ``java``, PyGObject's ``gi`` and pythonnet's
 ``System``) may be imported, never ``mypystub`` (``tests/test_togax_standalone.py``
