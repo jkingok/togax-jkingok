@@ -42,7 +42,7 @@ began in MyPyStub, which depends on it.
 ## Standards
 
 - ruff (line length 88), pyright, pytest on Toga's dummy backend. CI runs them on
-  Python 3.11 and 3.15 (`.github/workflows/ci.yml`); pre-commit runs them locally.
+  Python 3.13 and 3.15 (`.github/workflows/ci.yml`); pre-commit runs them locally.
 - Type hints on all functions; docstrings on public modules, classes and functions.
 - Add tests before changing logic. A new feature's tests go in a new file.
 - Keep files under 1,000 lines.

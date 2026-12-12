@@ -4,7 +4,7 @@ description = "Toga widgets and platform services that Toga is missing, made for
 readme = "README.md"
 # Bumped by hand in the release PR (semantic versioning; 0.x may break on a minor bump)
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 authors = [

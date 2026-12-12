@@ -19,8 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest Python Toga 0.6 supports, and the newest
-        python: [ "3.11", "3.15" ]
+        # The oldest Python this package supports, and the newest
+        python: [ "3.13", "3.15" ]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
