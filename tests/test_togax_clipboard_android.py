@@ -10,7 +10,6 @@ from typing import Any
 
 import pytest
 
-from mypystub import bridge
 from togax_jkingok import _android_clipboard as android_clipboard
 from togax_jkingok import clipboard
 
@@ -101,14 +100,6 @@ def test_nothing_readable_is_none(
 ) -> None:
     fake_java(monkeypatch, manager)
     assert android_clipboard.read_text() is None
-
-
-def test_bridge_pastes_text_on_android(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Any
-) -> None:
-    fake_java(monkeypatch, Manager(Clip([Item("x = 1")])))
-    monkeypatch.setattr(sys, "platform", "android")
-    assert run_private(bridge.read_pasteboard(tmp_path)) == ("text", "x = 1")
 
 
 def test_text_written_can_be_read_back(monkeypatch: pytest.MonkeyPatch) -> None:

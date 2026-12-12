@@ -15,7 +15,6 @@ from typing import Any
 import pytest
 import toga
 
-from tests import support_ui  # noqa: F401 (selects the dummy backend)
 from togax_jkingok import safe_area
 from togax_jkingok.safe_area import (
     NO_INSETS,

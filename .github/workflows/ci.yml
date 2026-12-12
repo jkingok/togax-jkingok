@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types and tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Python this package supports, and the newest
+        python: [ "3.13", "3.15" ]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked --python ${{ matrix.python }}
+
+      - name: Ruff lint
+        run: uv run --locked ruff check .
+
+      - name: Ruff format
+        run: uv run --locked ruff format --check .
+
+      - name: pyright
+        run: uv run --locked pyright
+
+      - name: pytest
+        run: uv run --locked pytest
+
+      - name: Build the sdist and wheel
+        run: uv build
+
+      - name: Check main depends on public repositories only
+        # A feature branch may use an internal branch (*-internal); main is
+        # mirrored public, so not there
+        if: github.base_ref == 'main' || github.ref == 'refs/heads/main'
+        run: uv run --locked python scripts/check_public_deps.py

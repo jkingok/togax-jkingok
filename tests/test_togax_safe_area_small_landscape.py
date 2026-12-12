@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 import toga
 
-from tests import support_ui  # noqa: F401 (selects the dummy backend)
 from togax_jkingok import OrientationBox
 from togax_jkingok.safe_area import (
     NO_INSETS,

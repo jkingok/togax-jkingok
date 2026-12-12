@@ -9,7 +9,6 @@ from typing import Any
 
 import pytest
 
-from mypystub import share_items
 from tests.support_android_share import Java
 from togax_jkingok import _android_share, share
 
@@ -37,7 +36,6 @@ def test_where_sharing_does_something(
 ) -> None:
     monkeypatch.setattr(sys, "platform", platform)
     assert share.available() is offered
-    assert share_items.share_available() is offered
 
 
 def test_a_missing_file_says_so(tmp_path: Path) -> None:
@@ -153,19 +151,3 @@ def test_android_without_a_provider_cant_send_the_rest(tmp_path: Path) -> None:
     assert not _android_share.share(big, "Share", None, 100, java.jclass)
     assert not _android_share.share(archive, "Share", None, 100, java.jclass)
     assert java.started == []
-
-
-def test_the_log_is_shared_as_a_fresh_text_copy(tmp_path: Path) -> None:
-    log = tmp_path / "app_runtime.log"
-    log.write_text("line one\n")
-    cache = tmp_path / "cache"
-    name = "MyPyStub log {stamp}.txt"
-    first = share_items.log_copy(log, cache, name)
-    assert first.parent == cache / share_items.SHARE_FOLDER
-    assert first.name.startswith("MyPyStub log ") and first.suffix == ".txt"
-    assert first.read_text() == "line one\n"
-    first.rename(first.with_name("MyPyStub log old.txt"))
-    log.write_text("line two\n")
-    second = share_items.log_copy(log, cache, name)
-    assert [p.name for p in second.parent.iterdir()] == [second.name]
-    assert second.read_text() == "line two\n"
