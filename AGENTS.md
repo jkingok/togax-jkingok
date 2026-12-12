@@ -14,6 +14,8 @@ began in MyPyStub, which depends on it.
   (`tests/test_togax_platforms.py`).
 - Toga 0.6.0 is the minimum. Development uses the fork
   `jkingok/beeware-toga@claude/project-thread-uixfl1` (see `pyproject.toml`).
+- **Stay upstreamable to Toga.** Code here may be offered to Toga later, so keep it
+  BSD-3-Clause like Toga, and never copy in code under another licence.
 - Only general-purpose things related to UI belong here. Nothing may import
   `mypystub` or anything only MyPyStub bundles (`tests/test_togax_standalone.py`).
 
