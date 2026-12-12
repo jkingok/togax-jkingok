@@ -3,7 +3,7 @@ name = "togax-jkingok"
 description = "Toga widgets and platform services that Toga is missing, made for phones first"
 readme = "README.md"
 # Bumped by hand in the release PR (semantic versioning; 0.x may break on a minor bump)
-version = "0.1.0"
+version = "0.1.1"
 requires-python = ">=3.13"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
@@ -27,8 +27,11 @@ dependencies = [
 Homepage = "https://github.com/jkingok/togax-jkingok"
 
 [build-system]
-requires = ["uv_build>=0.11,<0.12"]
-build-backend = "uv_build"
+# setuptools, as Toga and its extensions (toga-chart, toga-console) use: pure
+# Python, so it builds wherever a wheel is built from source, including
+# Briefcase's iOS builds
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 # Desktop and CI tooling only. Toga comes from the fork MyPyStub uses, which
