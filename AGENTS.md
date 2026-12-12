@@ -55,4 +55,4 @@ began in MyPyStub, which depends on it.
 
 - `uv sync`, then `uv run pre-commit install` once per clone (and each cloud session).
 - `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`, `uv run pyright`.
-- `uv build` makes the sdist and wheel (flit_core backend). Never commit with `--no-verify`.
+- `uv build` makes the sdist and wheel (setuptools backend). Never commit with `--no-verify`.

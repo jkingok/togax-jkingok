@@ -5,7 +5,7 @@ while it is 0.x, a minor release may break things.
 
 ## 0.1.1 (2026-12-12)
 
-- Builds with flit_core, which is pure Python, so Briefcase can build it from
+- Builds with setuptools, which is pure Python, so Briefcase can build it from
   source for iOS. 0.1.0's uv_build backend couldn't be installed there.
 
 ## 0.1.0 (2026-12-12)

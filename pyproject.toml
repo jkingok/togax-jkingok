@@ -27,10 +27,11 @@ dependencies = [
 Homepage = "https://github.com/jkingok/togax-jkingok"
 
 [build-system]
-# Pure Python with no dependencies, so the package builds anywhere a wheel is
-# built from source, including Briefcase's iOS builds (uv_build is a binary)
-requires = ["flit_core>=3.12,<4"]
-build-backend = "flit_core.buildapi"
+# setuptools, as Toga and its extensions (toga-chart, toga-console) use: pure
+# Python, so it builds wherever a wheel is built from source, including
+# Briefcase's iOS builds
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
 
 [dependency-groups]
 # Desktop and CI tooling only. Toga comes from the fork MyPyStub uses, which
