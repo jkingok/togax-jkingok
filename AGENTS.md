@@ -26,6 +26,9 @@ began in MyPyStub, which depends on it.
   mirrored to the public `jkingok/togax-jkingok`, so keep `main` public-safe, and
   never push to the public repository.
 - **`main` depends only on public repositories** (`scripts/check_public_deps.py`).
+- **No references to private repositories or their issues**, in code, docs or
+  commit messages: everything here becomes public. Name MyPyStub, never
+  `mypystub-internal`, and don't cite its issue numbers.
 - **Versioning:** semantic versioning, bumped by hand in a release PR (`version` in
   `pyproject.toml`, and `CHANGELOG.md`). Tag releases `vX.Y.Z` on `main`.
 - **Toga backends:** change one with a subclass decorated
