@@ -3,6 +3,15 @@
 All notable changes, newest first. The version follows semantic versioning:
 while it is 0.x, a minor release may break things.
 
+## 0.2.0 (2026-12-16)
+
+- `detailed_list` makes DetailedList consistent across platforms: a macOS
+  right-click shows a row's actions without selecting it, `tint_icon` draws
+  line-art icons in the row's text colour, and `clear_selection` deselects a
+  read row on iOS.
+- `tabs.use_sized_tabs` lays iOS tabs out whenever they're resized, so iPad
+  tabs aren't blank.
+
 ## 0.1.1 (2026-12-12)
 
 - Builds with setuptools, which is pure Python, so Briefcase can build it from
