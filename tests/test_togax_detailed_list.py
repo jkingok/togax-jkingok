@@ -19,6 +19,16 @@ from tests.support_impls import Factory, factory_fixture  # noqa: F401 (fixture)
 from togax_jkingok import _cocoa_detailedlist, detailed_list
 
 
+@pytest.fixture(autouse=True)
+def no_marks(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Start each test with nothing marked.
+
+    Marks are addresses, and a stand-in freed by an earlier test can leave its
+    address to a new one, which would then look marked.
+    """
+    monkeypatch.setattr(_cocoa_detailedlist, "_marked", set())
+
+
 def impl(primary: bool, secondary: bool) -> Any:
     interface = SimpleNamespace(_primary_action="Info", _secondary_action="Setup")
     return SimpleNamespace(
