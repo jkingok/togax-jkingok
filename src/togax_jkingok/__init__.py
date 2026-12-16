@@ -31,19 +31,27 @@ files, folders and text other apps send (iOS's Share Sheet and Open In).
 platform has it: Android's system Back, and on iOS a Back button in the
 navigation bar.
 
+:mod:`togax_jkingok.detailed_list` makes Toga's DetailedList consistent
+across platforms (row actions that don't select, icons tinted like the text,
+no stale selection on iOS), and :mod:`togax_jkingok.tabs` keeps iOS tabs laid
+out at their size. Each registers its backend class only when asked
+(:func:`use_detailed_list`, :func:`use_sized_tabs`).
+
 On iOS, importing the package registers a MainWindow implementation with Toga
 that makes the window for the app's scene, so its safe area is right in every
 orientation (:mod:`togax_jkingok.scene_window`).
 """
 
-from . import back, clipboard, incoming, share
+from . import back, clipboard, detailed_list, incoming, share, tabs
 from .collapsible import Collapsible
+from .detailed_list import use_detailed_list
 from .editable_list import EditableList
 from .labelled import LabelledActivity, LabelledProgress, LabelledSelection
 from .layout import refresh_on_new_width, relayout, relayout_on_resize
 from .orientation import OrientationBox
 from .safe_area import Insets, SafeArea, SafeColumn
 from .scene_window import use_scene_window
+from .tabs import use_sized_tabs
 
 # iOS: main windows made from here on are made for the app's scene, so their
 # safe area turns with the device (see scene_window)
@@ -61,10 +69,14 @@ __all__ = [
     "SafeColumn",
     "back",
     "clipboard",
+    "detailed_list",
     "incoming",
     "refresh_on_new_width",
     "relayout",
     "relayout_on_resize",
     "share",
+    "tabs",
+    "use_detailed_list",
     "use_scene_window",
+    "use_sized_tabs",
 ]
