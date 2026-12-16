@@ -27,6 +27,8 @@ Requires Toga 0.6.0 or newer.
 | `EditableList` | A DetailedList with a toolbar to add, edit, delete and reorder |
 | `LabelledProgress`, `LabelledActivity`, `LabelledSelection` | A control with a label beside it |
 | `relayout`, `relayout_on_resize`, `refresh_on_new_width` | Lay content out again when Toga doesn't |
+| `detailed_list` | DetailedList made consistent: a macOS right-click that doesn't select (`use_detailed_list`), icons tinted like the row's text (`tint_icon`), no stale iOS selection (`clear_selection`) |
+| `tabs` | iOS tabs laid out again whenever UIKit resizes them, so iPad tabs aren't blank (`use_sized_tabs`) |
 | `back` | Back, the way each platform has it: Android's system Back, an iOS bar button |
 | `clipboard` | Read and write text and files on the system clipboard |
 | `share` | Hand a file to the share sheet, or the nearest thing on a desktop |
