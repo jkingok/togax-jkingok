@@ -142,13 +142,28 @@ def received_folder() -> Path:
     return Path(app.paths.cache) / "received"
 
 
+def documents_folder() -> Path:
+    """The app's own Documents folder, whose Inbox iOS copies items into."""
+    app = toga.App.app
+    assert app is not None, "the app exists before its scene connects"
+    return Path(app.paths.data)  # Documents, on iOS
+
+
 def receive_url_contexts(contexts: Any) -> None:
     """Give what each UIOpenURLContext in `contexts` sends to incoming.receive.
 
     A file outside the app (opened in place) can be read only while its
     security-scoped access is held, so it is copied before that is given up.
+    One iOS copied into the app's Inbox is deleted from there once copied.
     """
-    for context in all_objects(contexts):
+    opened = all_objects(contexts)
+    paths = [
+        path
+        for context in opened
+        if context.URL is not None
+        and (path := incoming.path_from_url(str(context.URL.absoluteString)))
+    ]
+    for context in opened:
         url = context.URL
         if url is None:
             continue
@@ -156,7 +171,12 @@ def receive_url_contexts(contexts: Any) -> None:
             url.startAccessingSecurityScopedResource()
         )
         try:
-            item = incoming.item_for_url(str(url.absoluteString), received_folder())
+            item = incoming.item_for_url(
+                str(url.absoluteString),
+                received_folder(),
+                None if opened_in_place(context) else documents_folder(),
+                paths,
+            )
         except OSError:
             log.warning("Couldn't read what was sent: %s", url, exc_info=True)
             continue
@@ -167,6 +187,12 @@ def receive_url_contexts(contexts: Any) -> None:
             log.info("Ignored a URL sent to the app: %s", url)
         else:
             incoming.receive(item)
+
+
+def opened_in_place(context: Any) -> bool:
+    """Whether a UIOpenURLContext's file is the sender's own, not a copy for us."""
+    options = context.options
+    return options is not None and bool(options.openInPlace)
 
 
 def implementation() -> type:
