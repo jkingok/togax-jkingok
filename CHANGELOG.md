@@ -3,6 +3,12 @@
 All notable changes, newest first. The version follows semantic versioning:
 while it is 0.x, a minor release may break things.
 
+## 0.2.1 (2026-12-29)
+
+- On iOS, a file shared to the app again keeps its own name. `incoming` now
+  deletes the copy iOS leaves in the app's Inbox, which made the next one arrive
+  as `tool-2.zip`.
+
 ## 0.2.0 (2026-12-16)
 
 - `detailed_list` makes DetailedList consistent across platforms: a macOS
