@@ -51,6 +51,25 @@ may break things, so pin a tag.
 
 ### Android
 
+To receive what other apps share, call `incoming.prepare()` before making the
+`toga.App`, and declare what the app takes in the Android section of the
+Briefcase configuration:
+
+```toml
+android_manifest_activity_attrs_extra_content = 'android:launchMode="singleTask"'
+android_manifest_activity_extra_content = """
+<intent-filter>
+    <action android:name="android.intent.action.SEND" />
+    <action android:name="android.intent.action.SEND_MULTIPLE" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:mimeType="*/*" />
+</intent-filter>
+"""
+```
+
+`singleTask` gives a share to the app if it's already open. Without it, Android
+may start a second copy of the app's activity inside the sharing app.
+
 Sharing a file needs the app to have a documents provider that grants access to
 it. The package can't add Java classes to an app by itself, so the app supplies
 one (MyPyStub's `AppDocumentsProvider` is an example).

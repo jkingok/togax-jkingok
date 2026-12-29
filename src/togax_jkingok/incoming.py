@@ -1,4 +1,4 @@
-"""What other apps send this app: files and folders.
+"""What other apps send this app: files, folders and text.
 
 On iOS an app shows up in another app's Share Sheet, and in Files' Share and
 Open In, for the document types its ``Info.plist`` declares
@@ -13,16 +13,23 @@ window that :mod:`togax_jkingok.scene_window` registers hands each one here:
 a file or folder is copied into the app's cache (it may be another app's, open
 only for a moment), then given to the handler set with :func:`on_receive`.
 
+On Android an app shows up in the share sheet for the types its main activity's
+intent filters declare, and is sent files and text, never folders. Call
+:func:`prepare` before the ``toga.App`` is made, and see the README for what to
+declare in the Briefcase configuration.
+
 What arrives before a handler is set (the app was launched to open it) is
-kept, and delivered as soon as one is. Elsewhere nothing arrives yet.
+kept, and delivered as soon as one is. On other platforms nothing arrives yet.
 """
 
 from __future__ import annotations
 
 import logging
 import shutil
+import sys
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -39,13 +46,29 @@ class Folder:
     path: Path
 
 
-# Text arrives from no platform yet (Android's EXTRA_TEXT will); an app
-# can also pass what Paste reads through the same handling
+# Text arrives only on Android; an app can also pass what Paste reads through
+# the same handling
 Received = Text | File | Folder
 Handler = Callable[[Received], object]
 
 _handler: Handler | None = None
 _pending: list[Received] = []
+_arriving = 0  # shares still being copied in, on Android
+
+
+def prepare() -> bool:
+    """Have Android pass on what's shared to the app. Before the app is made.
+
+    Returns whether it registered (False elsewhere: iOS needs no preparing).
+    An app run inside another, which has its own App, isn't affected.
+    """
+    if sys.platform != "android":
+        return False
+    from . import _android_app, _android_incoming
+
+    _android_app.register()
+    _android_incoming.wanted = True
+    return True
 
 
 def on_receive(handler: Handler | None) -> None:
@@ -62,8 +85,23 @@ def on_receive(handler: Handler | None) -> None:
 
 
 def has_pending() -> bool:
-    """Whether items are waiting for a handler (the app was launched to open one)."""
-    return bool(_pending)
+    """Whether items are waiting for a handler (the app was launched to open one).
+
+    Also true while one is still being copied in, which Android does in the
+    background: it may have to be downloaded first.
+    """
+    return bool(_pending) or _arriving > 0
+
+
+@contextmanager
+def arriving() -> Iterator[None]:
+    """Count something as on its way, for :func:`has_pending`, until this ends."""
+    global _arriving
+    _arriving += 1
+    try:
+        yield
+    finally:
+        _arriving -= 1
 
 
 def receive(item: Received) -> None:

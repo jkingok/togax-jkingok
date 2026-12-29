@@ -51,9 +51,9 @@ def prepare() -> bool:
     """
     if PLATFORM != "android":
         return False
-    from . import _android_back
+    from . import _android_app
 
-    _android_back.register()
+    _android_app.register()
     return True
 
 
