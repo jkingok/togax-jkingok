@@ -15,14 +15,21 @@ only for a moment), then given to the handler set with :func:`on_receive`.
 
 What arrives before a handler is set (the app was launched to open it) is
 kept, and delivered as soon as one is. Elsewhere nothing arrives yet.
+
+What isn't opened in place iOS copies into the app's own ``Documents/Inbox``,
+which is the app's to empty. While an earlier copy is still there, the next
+of the same name is numbered (``tool-2.zip``). So a copy is deleted once it is
+read (:func:`empty_inbox`), and beside a leftover one gets its own name back
+(:func:`inbox_name`): sharing something again always gives the same name.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 import shutil
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -30,6 +37,10 @@ from urllib.parse import unquote, urlsplit
 from .clipboard import File, Text
 
 log = logging.getLogger(__name__)
+
+INBOX = "Inbox"  # in the app's Documents: where iOS puts copies for the app
+# A name iOS numbered because the Inbox had it already: tool-2.zip
+NUMBERED = re.compile(r"(?P<stem>.+)-\d+(?P<suffix>\.[^.]+)?")
 
 
 @dataclass(frozen=True)
@@ -83,15 +94,52 @@ def path_from_url(url: str) -> Path | None:
     return Path(unquote(parts.path))
 
 
-def copy_in(source: Path, into: Path) -> File | Folder:
+def in_inbox(path: Path, documents: Path) -> bool:
+    """Whether `path` is directly in the Inbox of `documents`, the app's own.
+
+    Another app's Inbox isn't: a file there is that app's, opened in place.
+    """
+    # Resolved, as iOS gives both /var/mobile and /private/var/mobile
+    return path.parent.resolve() == (documents / INBOX).resolve()
+
+
+def inbox_name(path: Path, together: Collection[Path] = ()) -> str:
+    """The name the item copied to `path`, in the Inbox, was sent with.
+
+    ``tool-2.zip`` is ``tool.zip`` if the Inbox still has a ``tool.zip``, which
+    is why iOS numbered it. Otherwise the number is the item's own, as it is
+    when that ``tool.zip`` is one of `together`, the items sent with this one.
+    """
+    match = NUMBERED.fullmatch(path.name)
+    if match is None:
+        return path.name
+    original = path.with_name(match["stem"] + (match["suffix"] or ""))
+    if original in together or not original.exists():
+        return path.name
+    return original.name
+
+
+def empty_inbox(path: Path) -> None:
+    """Delete the item at `path`, in the Inbox, now that it has been copied in."""
+    try:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    except OSError:
+        log.warning("Couldn't delete %s from the Inbox", path.name, exc_info=True)
+
+
+def copy_in(source: Path, into: Path, name: str | None = None) -> File | Folder:
     """Copy the file or folder `source` into a new folder in `into`.
 
     Each item gets a folder of its own, so two sent together can share a
-    name. The copy keeps the item's name. Raises OSError if it can't be read.
+    name. The copy keeps the item's name, unless `name` gives another.
+    Raises OSError if it can't be read.
     """
     into.mkdir(parents=True, exist_ok=True)
     holder = Path(tempfile.mkdtemp(dir=into))
-    target = holder / source.name
+    target = holder / (name or source.name)
     if source.is_dir():
         shutil.copytree(source, target)
         return Folder(target)
@@ -99,7 +147,24 @@ def copy_in(source: Path, into: Path) -> File | Folder:
     return File(target)
 
 
-def item_for_url(url: str, into: Path) -> Received | None:
-    """What `url` sends: a copy of its file or folder, or None if not a file URL."""
+def item_for_url(
+    url: str,
+    into: Path,
+    documents: Path | None = None,
+    together: Collection[Path] = (),
+) -> Received | None:
+    """What `url` sends: a copy of its file or folder, or None if not a file URL.
+
+    With `documents`, the app's own Documents folder, an item in its Inbox is
+    copied under the name it was sent with, then deleted from there. Leave it
+    out for an item opened in place, which stays where it is. `together` is the
+    paths of everything sent at once (see :func:`inbox_name`).
+    """
     path = path_from_url(url)
-    return None if path is None else copy_in(path, into)
+    if path is None:
+        return None
+    if documents is None or not in_inbox(path, documents):
+        return copy_in(path, into)
+    item = copy_in(path, into, inbox_name(path, together))
+    empty_inbox(path)
+    return item
