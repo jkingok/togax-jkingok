@@ -51,9 +51,9 @@ def prepare() -> bool:
     """
     if PLATFORM != "android":
         return False
-    from . import _android_back
+    from . import _android_app
 
-    _android_back.register()
+    _android_app.register()
     return True
 
 
@@ -87,6 +87,26 @@ def add_handler(
             _handlers.remove(handler)
 
     return remove
+
+
+def snapshot() -> Callable[[], None]:
+    """Note the handlers there are now; call what's returned to drop any since.
+
+    For an app that runs others inside it, which share this module: one that
+    fails before removing its handler would otherwise keep taking Back.
+    """
+    app, saved = _app, list(_handlers)
+
+    def restore() -> None:
+        global _app
+        left = [handler for handler in _handlers if handler not in saved]
+        if not left and _app is app:
+            return
+        _app = app
+        _handlers[:] = [handler for handler in _handlers if handler in saved]
+        update()
+
+    return restore
 
 
 def _asks(can: Callable[[], bool]) -> bool:

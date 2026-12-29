@@ -1,40 +1,12 @@
 """Android's Back, through Toga's ``back_callback`` (Android only).
 
-``toga_android`` is imported inside :func:`register`, so this module imports
-anywhere.
+The App that receives it is registered by :mod:`togax_jkingok._android_app`.
+The callback stays disabled until :func:`enable` says Back has somewhere to go.
 """
 
 from __future__ import annotations
 
-import logging
 from typing import Any
-
-import toga
-
-log = logging.getLogger(__name__)
-
-
-def register() -> None:
-    """Make Toga's Android App send Back to :func:`togax_jkingok.back.go_back`.
-
-    Registered before the app is made, so Toga makes this class. The callback
-    stays disabled until :func:`enable` says Back has somewhere to go.
-    """
-    from toga_android.app import (  # pyright: ignore[reportMissingImports]
-        App as AndroidApp,
-    )
-
-    @toga.register_impl("App")
-    class BackApp(AndroidApp):  # type: ignore[misc, valid-type]
-        """Toga's Android App, answering Back with the app's handler."""
-
-        HANDLES_BACK = True  # enable() may enable back_callback
-
-        def android_handleOnBackPressed(self) -> None:
-            """Back was pressed while the app said it would take it."""
-            from . import back
-
-            answer(self, back.go_back)
 
 
 def answer(impl: Any, go_back: Any) -> None:
@@ -52,8 +24,8 @@ def answer(impl: Any, go_back: Any) -> None:
 def enable(app: Any, enabled: bool) -> None:
     """Enable or disable `app`'s Back callback, if its App is ours.
 
-    An app run inside another (its App not made by :func:`register`) leaves
-    that app's Back alone.
+    An app run inside another (its App isn't :mod:`togax_jkingok._android_app`'s)
+    leaves that app's Back alone.
     """
     impl = getattr(app, "_impl", None)
     callback = getattr(impl, "back_callback", None)

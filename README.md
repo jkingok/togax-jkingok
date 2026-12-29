@@ -51,9 +51,39 @@ may break things, so pin a tag.
 
 ### Android
 
+An app receives what other apps share only if it asks to; using the rest of the
+package doesn't put it in the share sheet. To ask, call `incoming.prepare()`
+before making the `toga.App`, and declare what the app can open in the Android
+section of the Briefcase configuration. For an app that opens pictures:
+
+```toml
+android_manifest_activity_attrs_extra_content = 'android:launchMode="singleTask"'
+android_manifest_activity_extra_content = """
+<intent-filter>
+    <action android:name="android.intent.action.SEND" />
+    <action android:name="android.intent.action.SEND_MULTIPLE" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <data android:mimeType="image/*" />
+</intent-filter>
+"""
+```
+
+Declare only the types the app can use, as Android offers it for every one of
+them: `text/plain` for text, or `*/*` for an app that really takes anything.
+
+`singleTask` gives a share to the app if it's already open. Without it, Android
+may start a second copy of the app's activity inside the sharing app.
+
 Sharing a file needs the app to have a documents provider that grants access to
 it. The package can't add Java classes to an app by itself, so the app supplies
 one (MyPyStub's `AppDocumentsProvider` is an example).
+
+## Apps that run other apps
+
+A launcher and the apps it runs in its own process share this package's state.
+Take `back.snapshot()` and `incoming.snapshot()` before running one, and call
+what each returns when it ends, so a handler it left behind doesn't keep taking
+the launcher's Back or shares.
 
 ## Developing
 
