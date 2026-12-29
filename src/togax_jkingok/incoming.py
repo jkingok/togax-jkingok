@@ -14,9 +14,10 @@ a file or folder is copied into the app's cache (it may be another app's, open
 only for a moment), then given to the handler set with :func:`on_receive`.
 
 On Android an app shows up in the share sheet for the types its main activity's
-intent filters declare, and is sent files and text, never folders. Call
-:func:`prepare` before the ``toga.App`` is made, and see the README for what to
-declare in the Briefcase configuration.
+intent filters declare, and is sent files and text, never folders. An app that
+wants them calls :func:`prepare` before its ``toga.App`` is made, and declares
+the types it can open in its Briefcase configuration (see the README). One that
+doesn't do both receives nothing.
 
 What arrives before a handler is set (the app was launched to open it) is
 kept, and delivered as soon as one is. On other platforms nothing arrives yet.
@@ -82,6 +83,22 @@ def on_receive(handler: Handler | None) -> None:
     _handler = handler
     while _handler is not None and _pending:
         _handler(_pending.pop(0))
+
+
+def snapshot() -> Callable[[], None]:
+    """Note the handler set now; call what's returned to put it back.
+
+    For an app that runs others inside it, which share this module: an app it
+    runs may set a handler of its own, and get what's shared while it runs, and
+    this gives the outer app its handler back afterwards.
+    """
+    saved = _handler
+
+    def restore() -> None:
+        if _handler != saved:
+            on_receive(saved)
+
+    return restore
 
 
 def has_pending() -> bool:
