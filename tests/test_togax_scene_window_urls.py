@@ -41,8 +41,11 @@ class FakeURL:
 class FakeSet:
     """NSSet of UIOpenURLContext."""
 
-    def __init__(self, *urls: FakeURL) -> None:
-        self.contexts = [types.SimpleNamespace(URL=url) for url in urls]
+    def __init__(self, *urls: FakeURL, in_place: bool = True) -> None:
+        options = types.SimpleNamespace(openInPlace=in_place)
+        self.contexts = [
+            types.SimpleNamespace(URL=url, options=options) for url in urls
+        ]
 
     def allObjects(self) -> list[Any]:
         return self.contexts
@@ -56,6 +59,7 @@ def received(
 ) -> Iterator[list[incoming.Received]]:
     """What reaches incoming's handler; copies go to tmp_path/received."""
     monkeypatch.setattr(hooked, "received_folder", lambda: tmp_path / "received")
+    monkeypatch.setattr(hooked, "documents_folder", lambda: tmp_path / "Documents")
     # toga_iOS's own hook does nothing by default
     monkeypatch.setattr(
         HookedMainWindow,
