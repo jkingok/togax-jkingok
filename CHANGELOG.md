@@ -3,8 +3,12 @@
 All notable changes, newest first. The version follows semantic versioning:
 while it is 0.x, a minor release may break things.
 
-## 0.2.1 (2026-12-29)
+## 0.3.0 (2026-12-29)
 
+- On Android, `incoming` receives files and text shared from other apps, once
+  the app calls `incoming.prepare()` and declares intent filters (see the
+  README). `back.snapshot()` and `incoming.snapshot()` let an app that runs
+  others get its own handlers back when one ends.
 - On iOS, a file shared to the app again keeps its own name. `incoming` now
   deletes the copy iOS leaves in the app's Inbox, which made the next one arrive
   as `tool-2.zip`.
