@@ -77,15 +77,17 @@ async def read(into: Path) -> clipboard.Text | clipboard.File | None:
 
     A file URL lives outside the app, so its security-scoped access is started
     here and left open for the copy that follows; the system reclaims it when
-    the app quits.
+    the app quits. A web address copied as a link alone, with no text, is text.
     """
     pasteboard = UIPasteboard.generalPasteboard
+    has_text = bool(pasteboard.hasStrings)
     if pasteboard.hasURLs:
         url = pasteboard.URL
         if url is not None and url.isFileURL:
             url.startAccessingSecurityScopedResource()
             return clipboard.File(Path(str(url.path)))
-    has_text = bool(pasteboard.hasStrings)
+        if url is not None and not has_text:
+            return clipboard.Text(str(url.absoluteString))
     providers = list(pasteboard.itemProviders)
     if providers:  # only the first of several copied files
         types = [str(uti) for uti in providers[0].registeredTypeIdentifiers]
