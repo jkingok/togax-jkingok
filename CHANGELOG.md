@@ -3,6 +3,11 @@
 All notable changes, newest first. The version follows semantic versioning:
 while it is 0.x, a minor release may break things.
 
+## 0.3.1 (2026-12-30)
+
+- On iOS, a web address copied as a link with no text beside it is now read from
+  the clipboard as text.
+
 ## 0.3.0 (2026-12-29)
 
 - On Android, `incoming` receives files and text shared from other apps, once

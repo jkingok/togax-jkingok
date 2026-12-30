@@ -3,7 +3,7 @@ name = "togax-jkingok"
 description = "Toga widgets and platform services that Toga is missing, made for phones first"
 readme = "README.md"
 # Bumped by hand in the release PR (semantic versioning; 0.x may break on a minor bump)
-version = "0.3.0"
+version = "0.3.1"
 requires-python = ">=3.13"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
